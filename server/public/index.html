@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusGuard AI — Monitor</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="#1a9fff" stroke-width="2"/>
+            <circle cx="12" cy="12" r="4" fill="#1a9fff"/>
+            <line x1="12" y1="2" x2="12" y2="6" stroke="#1a9fff" stroke-width="2"/>
+            <line x1="12" y1="18" x2="12" y2="22" stroke="#1a9fff" stroke-width="2"/>
+            <line x1="2" y1="12" x2="6" y2="12" stroke="#1a9fff" stroke-width="2"/>
+            <line x1="18" y1="12" x2="22" y2="12" stroke="#1a9fff" stroke-width="2"/>
+          </svg>
+        </div>
+        <h1>FocusGuard <span>AI</span></h1>
+      </div>
+      <div class="connection-status" id="connStatus">
+        <div class="status-dot"></div>
+        <span>Initializing...</span>
+      </div>
+    </header>
+
+    <main>
+      <div class="video-container">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="video-badges">
+          <div class="badge" id="statusBadge">Loading...</div>
+          <div class="badge recording" id="recBadge" style="display:none">
+            <div class="rec-dot"></div> MONITORING
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card focus-score">
+          <div class="metric-ring" id="scoreRing">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+              <circle id="scoreCircle" cx="60" cy="60" r="52" fill="none" stroke="#1a9fff"
+                stroke-width="8" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327"
+                transform="rotate(-90 60 60)"/>
+            </svg>
+            <div class="metric-value" id="focusScore">--</div>
+          </div>
+          <div class="metric-label">Focus Score</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon" style="background:rgba(0,229,160,0.12)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00e5a0" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>
+            </svg>
+          </div>
+          <div class="metric-value" id="focusTime">0:00</div>
+          <div class="metric-label">Focus Time</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon" style="background:rgba(255,184,77,0.12)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffb84d" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </div>
+          <div class="metric-value" id="gazeStatus">--</div>
+          <div class="metric-label">Eye Gaze</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon" style="background:rgba(255,71,87,0.12)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff4757" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div class="metric-value" id="distractionCount">0</div>
+          <div class="metric-label">Distractions</div>
+        </div>
+      </div>
+
+      <div class="session-bar">
+        <div class="session-info">
+          <span class="session-label">Session</span>
+          <span class="session-time" id="sessionTime">0:00:00</span>
+        </div>
+        <div class="session-ratio">
+          <div class="ratio-bar">
+            <div class="ratio-fill" id="ratioFill" style="width:100%"></div>
+          </div>
+          <span class="ratio-text" id="ratioText">100% focused</span>
+        </div>
+      </div>
+
+      <div class="alert-log" id="alertLog">
+        <h3>Activity Log</h3>
+        <div class="log-entries" id="logEntries"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="detector.js"></script>
+</body>
+</html>

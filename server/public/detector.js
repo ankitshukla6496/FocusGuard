@@ -171,26 +171,31 @@ function analyzeGaze(landmarks) {
   const noseOffsetY = noseTip.y - eyeCenterY;
 
   // Iris tracking (if refined landmarks available)
+  // Use iris center relative to eye center for gaze direction
   let irisOffsetX = 0;
   if (landmarks.length > 473) {
     const leftIris = landmarks[468];
     const rightIris = landmarks[473];
+
+    // Calculate iris position relative to eye center (not outer corner)
+    const leftEyeCenterX = (leftEyeOuter.x + leftEyeInner.x) / 2;
+    const rightEyeCenterX = (rightEyeOuter.x + rightEyeInner.x) / 2;
     const leftEyeWidth = Math.abs(leftEyeOuter.x - leftEyeInner.x);
     const rightEyeWidth = Math.abs(rightEyeOuter.x - rightEyeInner.x);
 
-    const leftIrisPos = (leftIris.x - leftEyeOuter.x) / leftEyeWidth;
-    const rightIrisPos = (rightIris.x - rightEyeOuter.x) / rightEyeWidth;
-    irisOffsetX = ((leftIrisPos + rightIrisPos) / 2) - 0.5;
+    const leftIrisOffset = (leftIris.x - leftEyeCenterX) / (leftEyeWidth || 1);
+    const rightIrisOffset = (rightIris.x - rightEyeCenterX) / (rightEyeWidth || 1);
+    irisOffsetX = (leftIrisOffset + rightIrisOffset) / 2;
   }
 
-  // Determine if looking at screen
-  const headTurnThreshold = 0.06;
-  const headTiltThreshold = 0.08;
-  const irisThreshold = 0.15;
+  // Determine if looking at screen (balanced thresholds)
+  const headTurnThreshold = 0.09;
+  const headTiltThreshold = 0.11;
+  const irisThreshold = 0.12;
 
   const isHeadStraight =
     Math.abs(noseOffsetX) < headTurnThreshold &&
-    Math.abs(noseOffsetY - 0.06) < headTiltThreshold;
+    Math.abs(noseOffsetY - 0.08) < headTiltThreshold;
 
   const isLookingAtScreen = Math.abs(irisOffsetX) < irisThreshold;
   const isFocused = isHeadStraight && isLookingAtScreen;
